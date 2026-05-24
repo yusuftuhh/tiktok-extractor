@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tiktok_extractor.audio import extract_audio
-from tiktok_extractor.downloader import download_video
+from tiktok_extractor.downloader import download_video, resolve_video_id
 from tiktok_extractor.frames import extract_keyframes
 from tiktok_extractor.markdown_writer import SummaryInput, write_summary
 from tiktok_extractor.ocr import ocr_frames, write_ocr_file
@@ -24,27 +24,19 @@ def run_pipeline(url: str, base_out_dir: Path, *, with_frames: bool) -> Path:
     """Run the full extraction pipeline. Returns the path to summary.md.
 
     Idempotent: if base_out_dir/<video_id>/summary.md exists, returns it immediately
-    (without re-downloading). For shortlinks the id is unknown until download, so the
-    idempotency check only short-circuits for long-form URLs.
+    without re-downloading — works for both long-form URLs and shortlinks.
     """
     check_dependencies(require_frames=with_frames)
     base_out_dir = Path(base_out_dir)
 
-    early_id = _extract_video_id_from_url(url)
-    if early_id is not None:
-        existing = base_out_dir / early_id / "summary.md"
-        if existing.exists():
-            print(f"[skip] Bereits extrahiert: {existing}")
-            return existing
+    video_id = _extract_video_id_from_url(url) or resolve_video_id(url)
+    summary_path = base_out_dir / video_id / "summary.md"
+    if summary_path.exists():
+        print(f"[skip] Bereits extrahiert: {summary_path}")
+        return summary_path
 
     download = download_video(url, base_out_dir)
     target_dir = download.video_path.parent
-
-    summary_path = target_dir / "summary.md"
-    if summary_path.exists() and early_id is None:
-        # Shortlink case: only learned the id after download.
-        print(f"[skip] Bereits extrahiert: {summary_path}")
-        return summary_path
 
     audio_path = extract_audio(download.video_path)
     transcript = transcribe(audio_path)

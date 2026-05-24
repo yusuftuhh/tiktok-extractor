@@ -44,3 +44,32 @@ def test_download_video_raises_on_ytdlp_error(tmp_path: Path):
     with patch("tiktok_extractor.downloader.YoutubeDL", return_value=mock_ydl):
         with pytest.raises(DownloadError, match="private"):
             download_video("https://vm.tiktok.com/abc/", tmp_path)
+
+
+def test_resolve_video_id_returns_id_without_downloading():
+    """resolve_video_id calls extract_info(download=False) and returns the id."""
+    from tiktok_extractor.downloader import resolve_video_id
+
+    mock_ydl = MagicMock()
+    mock_ydl.__enter__.return_value = mock_ydl
+    mock_ydl.extract_info.return_value = {"id": "7234567890123456789"}
+
+    with patch("tiktok_extractor.downloader.YoutubeDL", return_value=mock_ydl):
+        result = resolve_video_id("https://vm.tiktok.com/abc/")
+
+    assert result == "7234567890123456789"
+    args, kwargs = mock_ydl.extract_info.call_args
+    assert args == ("https://vm.tiktok.com/abc/",) and kwargs == {"download": False}
+
+
+def test_resolve_video_id_raises_on_ytdlp_error():
+    from yt_dlp.utils import DownloadError as YtDlpDownloadError
+    from tiktok_extractor.downloader import resolve_video_id
+
+    mock_ydl = MagicMock()
+    mock_ydl.__enter__.return_value = mock_ydl
+    mock_ydl.extract_info.side_effect = YtDlpDownloadError("not found")
+
+    with patch("tiktok_extractor.downloader.YoutubeDL", return_value=mock_ydl):
+        with pytest.raises(DownloadError, match="auflösen"):
+            resolve_video_id("https://vm.tiktok.com/abc/")

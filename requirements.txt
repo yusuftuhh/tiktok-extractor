@@ -1,5 +1,6 @@
 yt-dlp>=2024.1.0
 faster-whisper>=1.0.0
-scenedetect[opencv]>=0.6.3
+scenedetect>=0.6.3
+opencv-python>=4.5.0
 pytesseract>=0.3.10
 Pillow>=10.0.0

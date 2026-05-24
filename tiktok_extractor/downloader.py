@@ -21,6 +21,27 @@ class DownloadResult:
     video_id: str
 
 
+def resolve_video_id(url: str) -> str:
+    """Resolve the canonical video ID via yt-dlp WITHOUT downloading.
+
+    Useful for idempotency checks on shortlinks that don't expose the ID inline.
+    Raises DownloadError on failure.
+    """
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "noprogress": True,
+        "skip_download": True,
+    }
+    try:
+        with YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+    except YtDlpDownloadError as exc:
+        raise DownloadError(f"yt-dlp konnte das Video nicht auflösen: {exc}") from exc
+
+    return str(info["id"])
+
+
 def download_video(url: str, base_out_dir: Path) -> DownloadResult:
     """Download a TikTok video into base_out_dir/<video_id>/.
 

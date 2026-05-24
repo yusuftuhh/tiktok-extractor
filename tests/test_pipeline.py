@@ -35,6 +35,8 @@ def mock_components(tmp_path: Path, sample_metadata: dict):
     ) as preflight, patch(
         "tiktok_extractor.pipeline.download_video", return_value=download_result
     ) as download, patch(
+        "tiktok_extractor.pipeline.resolve_video_id", return_value=video_id
+    ) as resolve_id, patch(
         "tiktok_extractor.pipeline.extract_audio", return_value=audio_path
     ) as audio, patch(
         "tiktok_extractor.pipeline.transcribe", return_value=transcript_result
@@ -53,6 +55,7 @@ def mock_components(tmp_path: Path, sample_metadata: dict):
         yield {
             "preflight": preflight,
             "download": download,
+            "resolve_id": resolve_id,
             "audio": audio,
             "transcribe": transcribe,
             "srt": srt,
