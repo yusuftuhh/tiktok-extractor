@@ -11,7 +11,7 @@ from tiktok_extractor.frames import extract_keyframes
 from tiktok_extractor.markdown_writer import SummaryInput, write_summary
 from tiktok_extractor.ocr import ocr_frames, write_ocr_file
 from tiktok_extractor.preflight import check_dependencies
-from tiktok_extractor.transcriber import transcribe, write_srt
+from tiktok_extractor.transcriber import TranscriptResult, transcribe, write_srt
 
 
 def _extract_video_id_from_url(url: str) -> str | None:
@@ -39,7 +39,10 @@ def run_pipeline(url: str, base_out_dir: Path, *, with_frames: bool) -> Path:
     target_dir = download.video_path.parent
 
     audio_path = extract_audio(download.video_path)
-    transcript = transcribe(audio_path)
+    if audio_path is None:
+        transcript = TranscriptResult(plain_text="", segments=[], language="")
+    else:
+        transcript = transcribe(audio_path)
 
     transcript_path = target_dir / "transcript.txt"
     transcript_path.write_text(transcript.plain_text, encoding="utf-8")

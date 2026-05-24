@@ -6,11 +6,15 @@ from pathlib import Path
 
 
 class AudioExtractionError(RuntimeError):
-    """Raised when ffmpeg fails to extract audio."""
+    """Raised when ffmpeg fails to extract audio for a reason other than no audio."""
 
 
-def extract_audio(video_path: Path) -> Path:
-    """Extract 16kHz mono WAV next to the video. Returns the wav path."""
+def extract_audio(video_path: Path) -> Path | None:
+    """Extract 16kHz mono WAV next to the video.
+
+    Returns the wav path on success, or None if the video has no audio stream
+    (a real TikTok edge case for silent clips).
+    """
     audio_path = video_path.parent / "audio.wav"
 
     cmd = [
@@ -28,8 +32,11 @@ def extract_audio(video_path: Path) -> Path:
 
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
+        stderr = result.stderr or ""
+        if "does not contain any stream" in stderr or "Output file #0 does not contain any stream" in stderr:
+            return None
         raise AudioExtractionError(
-            f"ffmpeg konnte Audio nicht extrahieren: {result.stderr.strip()}"
+            f"ffmpeg konnte Audio nicht extrahieren: {stderr.strip()}"
         )
 
     return audio_path
