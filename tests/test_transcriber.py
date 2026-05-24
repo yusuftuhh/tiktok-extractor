@@ -50,3 +50,26 @@ def test_transcribe_empty_audio_returns_empty_result(tmp_path: Path):
     assert result.plain_text == ""
     assert result.segments == []
     assert result.language == "en"
+
+
+from tiktok_extractor.transcriber import write_srt
+
+
+def test_write_srt_formats_segments_correctly(tmp_path: Path):
+    segments = [
+        (0.0, 3.0, "Hallo Welt"),
+        (3.5, 7.25, "Zweiter Satz"),
+    ]
+    srt_path = tmp_path / "transcript.srt"
+
+    write_srt(segments, srt_path)
+
+    content = srt_path.read_text(encoding="utf-8")
+    assert "1\n00:00:00,000 --> 00:00:03,000\nHallo Welt\n" in content
+    assert "2\n00:00:03,500 --> 00:00:07,250\nZweiter Satz\n" in content
+
+
+def test_write_srt_empty_segments(tmp_path: Path):
+    srt_path = tmp_path / "transcript.srt"
+    write_srt([], srt_path)
+    assert srt_path.read_text() == ""
