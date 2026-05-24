@@ -51,7 +51,10 @@ def download_video(url: str, base_out_dir: Path) -> DownloadResult:
 
     opts = {
         "outtmpl": str(base_out_dir / "%(id)s" / "video.%(ext)s"),
-        "format": "bestvideo+bestaudio/best",
+        # Prefer h264 muxed formats: on TikTok, h265/bytevc1 formats are advertised
+        # with acodec=aac but the actual download is video-only. h264 variants
+        # reliably ship a muxed audio track.
+        "format": "best[vcodec=h264]/bestvideo+bestaudio/best",
         "merge_output_format": "mp4",
         "quiet": True,
         "no_warnings": True,
