@@ -1,8 +1,83 @@
+# Python
 __pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+
+# Type checkers / linters
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# Tool output (videos, audio, frames, transcripts)
 output/
-*.egg-info/
+downloads/
+*.wav
+*.mp4
+*.srt
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS noise
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / temp
+*.log
+*.bak
+*.tmp
+*.orig
+
+# Local notes, prompts, drafts that should never ship
+notes/
+drafts/
+prompts/
+scratch/
+playground/
+sandbox/
+TODO.md
+NOTES.md
+PROMPTS.md
+PLAN.md
+
+# AI assistant artifacts (local only, not for the public repo)
+.claude/
+.aider*
+.cursor/
+.cursorrules
+.continue/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+COPILOT.md
+docs/superpowers/
+docs/internal/
+docs/planning/
